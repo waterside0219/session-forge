@@ -42,6 +42,19 @@ Two distinct moves, one principle: **continuity lives outside the context window
 
 The watcher automates forge ("auto continue") so the window never hard-fills.
 
+## Who runs what (read before Quickstart)
+
+This toolkit ships UI-first: it is meant to live inside a companion **app**
+(the SwiftUI card in `ui/` is the front door — your user only ever taps
+"forge" / "New session" and watches the context bar). The terminal steps in
+Quickstart are **one-time plumbing done by whoever sets up the backend**, not
+something the app user ever sees: you bootstrap the Claude pane once, start
+`server.py` + `watcher.py` under your process manager, and from then on
+everything is driven from the app.
+
+No app yet? The same toolkit works standalone from the CLI (`forge.py`
+directly) — that's the secondary path.
+
 ## Quickstart (5 minutes)
 
 ```bash
