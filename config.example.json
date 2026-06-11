@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "session": "claude",
+  "auto_threshold": 500000,
+  "force_threshold": 750000,
+  "retain_tokens": 100000
+}
