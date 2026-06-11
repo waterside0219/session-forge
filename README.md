@@ -57,6 +57,10 @@ directly) — that's the secondary path.
 
 ## Quickstart (5 minutes)
 
+> **Prerequisite:** Claude Code is installed and you have logged in at least
+> once (`npm install -g @anthropic-ai/claude-code`, then run `claude` and
+> complete the first-run wizard — theme choice, login — before anything below).
+
 ```bash
 git clone <this repo> && cd session-forge
 
