@@ -49,6 +49,9 @@ git clone <this repo> && cd session-forge
 
 # 1. run your Claude Code inside tmux (the toolkit drives the pane)
 tmux new-session -d -s claude 'claude --dangerously-skip-permissions'
+# IMPORTANT: let Claude Code finish booting and exchange at least one
+# user/assistant turn first — forge needs ~/.claude/sessions/<pid>.json and a
+# transcript jsonl to exist, so a dry run against a blank pane will fail.
 
 # 2. try a dry run — see what forge would keep
 python3 forge.py --session claude --dry-run
@@ -118,8 +121,8 @@ by the SessionStart hook from two sources you already have:
    (role/text/ts per line), `seamless_tail.py` injects the last N turns so the
    model picks up mid-conversation.
 
-Result, in the words of the user this was built for: *"the new one is you with
-a clear head — remembers what we just did, just not every detail."*
+Result: the new session feels like the same companion with a clear head — it
+remembers what just happened, just not every detail.
 
 External processes (heartbeats, schedulers, watchers) survive both moves
 untouched — they live outside the pane and reattach naturally.
@@ -134,9 +137,16 @@ untouched — they live outside the pane and reattach naturally.
   force threshold) and enforces a 15-minute cooldown.
 - hooks fail silent — a dead memory backend can never block a session start.
 
+## Security note
+
+`server.py` with no `~/.forge/token` file runs **unauthenticated**. That is
+acceptable only on the default `--bind 127.0.0.1`. If you bind to a LAN or
+public interface, create the token file first and put the same value in your
+client's `X-Auth-Token`.
+
 ## Requirements
 
-- tmux, Python 3.9+, `jq` (hooks only)
+- tmux, Python 3.9+, `jq` + `curl` (hooks only)
 - Claude Code that writes `~/.claude/sessions/<pid>.json` and project
   transcripts as jsonl (any recent version)
 

@@ -57,8 +57,11 @@ final class SessionForgeClient: ObservableObject {
     @Published var renewing = false
     @Published var lastError: String?
 
-    private func request(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
-        var req = URLRequest(url: baseURL.appendingPathComponent(path))
+    private func request(_ path: String, query: [URLQueryItem] = [], method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
+        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
+        components.path = path
+        if !query.isEmpty { components.queryItems = query }
+        var req = URLRequest(url: components.url!)
         req.httpMethod = method
         req.setValue(token, forHTTPHeaderField: "X-Auth-Token")
         if let body {
@@ -71,7 +74,7 @@ final class SessionForgeClient: ObservableObject {
 
     func refresh() async {
         do {
-            let data = try await request("session/context?session=\(session)")
+            let data = try await request("/session/context", query: [URLQueryItem(name: "session", value: session)])
             context = try JSONDecoder().decode(SessionContext.self, from: data)
             lastError = nil
         } catch {
@@ -82,7 +85,7 @@ final class SessionForgeClient: ObservableObject {
     func forge(retainTokens: Int = 100_000) async {
         forging = true
         defer { forging = false }
-        _ = try? await request("chat/forge", method: "POST",
+        _ = try? await request("/chat/forge", method: "POST",
                                body: ["session": session, "retain_tokens": retainTokens])
         try? await Task.sleep(for: .seconds(2))
         await refresh()
@@ -91,7 +94,7 @@ final class SessionForgeClient: ObservableObject {
     func newSession() async {
         renewing = true
         defer { renewing = false }
-        _ = try? await request("session/new", method: "POST", body: ["session": session])
+        _ = try? await request("/session/new", method: "POST", body: ["session": session])
         try? await Task.sleep(for: .seconds(2))
         await refresh()
     }
