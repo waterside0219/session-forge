@@ -49,9 +49,13 @@ git clone <this repo> && cd session-forge
 
 # 1. run your Claude Code inside tmux (the toolkit drives the pane)
 tmux new-session -d -s claude 'claude --dangerously-skip-permissions'
-# IMPORTANT: let Claude Code finish booting and exchange at least one
-# user/assistant turn first — forge needs ~/.claude/sessions/<pid>.json and a
-# transcript jsonl to exist, so a dry run against a blank pane will fail.
+
+# IMPORTANT: forge needs a transcript to exist, so first have one real
+# exchange with Claude:
+tmux attach -t claude          # type any message, wait for the reply,
+                               # then detach with: Ctrl-b d
+# confirm the transcript was written (one .jsonl per session):
+ls ~/.claude/projects/*/*.jsonl
 
 # 2. try a dry run — see what forge would keep
 python3 forge.py --session claude --dry-run
@@ -120,6 +124,9 @@ by the SessionStart hook from two sources you already have:
 2. **Chat tail**: if your chat pipeline appends each message to a jsonl file
    (role/text/ts per line), `seamless_tail.py` injects the last N turns so the
    model picks up mid-conversation.
+   **Filter at the source**: if that file mixes streams (tool events, group
+   chats, partial/streaming rows), drop them before or while appending —
+   the tail injector keeps whatever user/assistant rows it finds.
 
 Result: the new session feels like the same companion with a clear head — it
 remembers what just happened, just not every detail.

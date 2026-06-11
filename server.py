@@ -63,7 +63,8 @@ def session_context(session: str) -> dict[str, Any]:
         + int(usage.get("cache_read_input_tokens") or 0)
     )
     max_tokens = DEFAULT_MAX_TOKENS
-    if re.search(r"\[1m\]|-1m\b", model, re.IGNORECASE):
+    # match "[1m]", "(1M)", "-1m", bare "1M", and 1M-window model families
+    if re.search(r"\b1m\b|opus-4-[78]", model, re.IGNORECASE):
         max_tokens = 1_000_000
     updated_at = int(transcript.stat().st_mtime)
     return {
