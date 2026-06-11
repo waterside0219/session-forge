@@ -52,8 +52,10 @@ tmux new-session -d -s claude 'claude --dangerously-skip-permissions'
 
 # IMPORTANT: forge needs a transcript to exist, so first have one real
 # exchange with Claude:
-tmux attach -t claude          # type any message, wait for the reply,
-                               # then detach with: Ctrl-b d
+tmux attach -t claude
+# on FIRST run Claude Code shows a safety check: "Is this a project you
+# trust?" — select "Yes, I trust this folder" (Enter) before anything else.
+# Then type any message, wait for the reply, and detach with: Ctrl-b d
 # confirm the transcript was written (one .jsonl per session):
 ls ~/.claude/projects/*/*.jsonl
 
